@@ -1,36 +1,26 @@
-console.log("✅ Fastify project is starting...");
-
 import Fastify from "fastify";
-import * as fs from "fs";
+import { databasePlugin } from "./core/database/database.plugin";
+import { postsRoutes } from "./modules/posts/posts.routes";
 
 const fastify = Fastify({
   logger: true,
 });
 
-console.log("⚙️ Fastify instance created");
+// Register our database plugin
+fastify.register(databasePlugin);
+// Register our new posts routes
+fastify.register(postsRoutes);
 
-fastify.get("/", async function (request, reply) {
-  return { hello: "world" };
+// Declare a default route
+fastify.get("/", function (request, reply) {
+  reply.send({ hello: "world" });
 });
 
-const port = 3001;
+const port = 3000;
 
-const start = async () => {
-  try {
-    console.log("🚀 Attempting to start server...");
-    await fastify.listen({ port, host: "0.0.0.0" }); // <---- Important for Mac
-    console.log(`✅ Server is now listening at http://localhost:${port}`);
-  } catch (err) {
-    console.error("❌ Error while starting server:");
-    console.error(err);
-    fs.writeFileSync("server_error.log", String(err)); // just in case
+fastify.listen({ port }, function (err, address) {
+  if (err) {
+    fastify.log.error(err);
     process.exit(1);
   }
-};
-
-start();
-
-// Keeps process alive for 1 minute just in case
-setTimeout(() => {
-  console.log("⏳ Still alive after 60s");
-}, 60000);
+});
