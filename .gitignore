@@ -56,3 +56,8 @@ profile-*
 profile*
 *clinic*
 *flamegraph*
+
+node_modules/
+.env
+uploads/
+build/
